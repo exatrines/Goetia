@@ -27,9 +27,13 @@ internal sealed unsafe class PartyOrderService
             return;
 
         if (FillFromAgentHudAndPartyList())
+        {
+            FillJobRoles();
             return;
+        }
 
         TryFillLocalPlayerOnly();
+        FillJobRoles();
     }
 
     private bool FillFromAgentHudAndPartyList()
@@ -105,12 +109,14 @@ internal sealed unsafe class PartyOrderService
                 if (entityId == 0 && contentId == 0 && string.IsNullOrEmpty(displayName))
                     continue;
 
+                TryReadJobRole(member.ClassJob, out var role);
                 _slots[seat] = new PartySlot
                 {
                     PartyIndex = seat,
                     EntityId = entityId,
                     ContentId = contentId,
                     Name = displayName,
+                    Role = role,
                     IsOccupied = true,
                 };
             }
@@ -131,21 +137,88 @@ internal sealed unsafe class PartyOrderService
         if (local == null)
             return;
 
+        TryReadJobRole(local.ClassJob, out var role);
         _slots[0] = new PartySlot
         {
             PartyIndex = 0,
             EntityId = local.EntityId,
             ContentId = 0,
             Name = local.Name.TextValue,
+            Role = role,
             IsOccupied = true,
         };
     }
+
+    public bool IsSupport(int partyIndex) =>
+        partyIndex is >= 0 and < MaxPartySize
+        && _slots[partyIndex].IsOccupied
+        && _slots[partyIndex].Role is 1 or 4;
 
     public bool HasStatus(int partyIndex, uint statusId)
         => TryFindStatus(partyIndex, statusId, out _);
 
     public bool HasStatusParam(int partyIndex, uint statusId, int paramOrStacks)
         => TryFindStatus(partyIndex, statusId, out var param) && param == paramOrStacks;
+
+    private void FillJobRoles()
+    {
+        for (var i = 0; i < MaxPartySize; i++)
+        {
+            if (!_slots[i].IsOccupied || _slots[i].Role != 0 || !TryGetJobRole(i, out var role))
+                continue;
+
+            var slot = _slots[i];
+            _slots[i] = new PartySlot
+            {
+                PartyIndex = slot.PartyIndex,
+                EntityId = slot.EntityId,
+                ContentId = slot.ContentId,
+                Name = slot.Name,
+                Role = role,
+                IsOccupied = true,
+            };
+        }
+    }
+
+    private bool TryGetJobRole(int partyIndex, out byte role)
+    {
+        role = 0;
+        if (partyIndex is < 0 or >= MaxPartySize || !_slots[partyIndex].IsOccupied)
+            return false;
+
+        var entityId = _slots[partyIndex].EntityId;
+        if (IsValidEntityId(entityId))
+        {
+            var obj = PluginServices.ObjectTable.SearchByEntityId(entityId);
+            if (obj is ICharacter chara && TryReadJobRole(chara.ClassJob, out role))
+                return true;
+        }
+
+        var party = PluginServices.PartyList;
+        if (party == null)
+            return false;
+
+        var slot = _slots[partyIndex];
+        foreach (var member in party)
+        {
+            if (member == null || !MatchesSlot(member, slot))
+                continue;
+            if (TryReadJobRole(member.ClassJob, out role))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryReadJobRole(Lumina.Excel.RowRef<Lumina.Excel.Sheets.ClassJob> job, out byte role)
+    {
+        role = 0;
+        var row = job.ValueNullable;
+        if (row == null)
+            return false;
+        role = row.Value.Role;
+        return role != 0;
+    }
 
     private bool TryFindStatus(int partyIndex, uint statusId, out int param)
     {
@@ -157,7 +230,7 @@ internal sealed unsafe class PartyOrderService
         if (IsValidEntityId(entityId))
         {
             var obj = PluginServices.ObjectTable.SearchByEntityId(entityId);
-            if (obj is IBattleChara battle)
+            if (obj is IBattleChara battle && battle.Address != IntPtr.Zero)
             {
                 foreach (var status in battle.StatusList)
                 {
@@ -253,5 +326,6 @@ internal readonly struct PartySlot
     public uint EntityId { get; init; }
     public ulong ContentId { get; init; }
     public string Name { get; init; }
+    public byte Role { get; init; }
     public bool IsOccupied { get; init; }
 }

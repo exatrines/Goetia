@@ -89,6 +89,15 @@ Default assignment for each module:
 2. Entangled Flames (2 players) → `Bind`
 3. Remaining 2 players → `Stop`
 
+### DMAD (Dancing Mad)
+
+Default assignment for each module:
+
+#### Kefka Says
+
+1. Spread Support (true Grand Cross + Forked Lightning, or fake Grand Cross + Compressed Water) → `Bind`
+2. Spread DPS (same spread rule) → `Attack`
+
 ## Commands
 
 | Command | Description |

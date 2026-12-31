@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-31
+
+### Added
+
+- DMAD module: Kefka Says (Grand Cross spread Support → Bind, spread DPS → Attack).
+
+### Fixed
+
+- Skip actors with no cast info when detecting mechanic start casts, so DMAD P3 no longer logs a NullReferenceException.
+
 ## [1.1.2] - 2026-10-19
 
 ### Added
@@ -65,7 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Preview overlay: party seats × hotbars and which source is driving highlights (close with ×).
 - Per-rule outline colors (Near/Far World red, Dynamis stacks purple, Remaining yellow; reload resets to defaults).
 
-[Unreleased]: https://github.com/exatrines/Goetia/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/exatrines/Goetia/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/exatrines/Goetia/releases/tag/v1.2.0
 [1.1.2]: https://github.com/exatrines/Goetia/releases/tag/v1.1.2
 [1.1.1]: https://github.com/exatrines/Goetia/releases/tag/v1.1.1
 [1.1.0]: https://github.com/exatrines/Goetia/releases/tag/v1.1.0

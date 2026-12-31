@@ -22,6 +22,7 @@ internal static unsafe class HotbarDebugSnapshot
         Configuration.ModuleIdOmega,
         Configuration.ModuleIdWrathOfTheHeavens,
         Configuration.ModuleIdWrothFlames,
+        Configuration.ModuleIdKefkaSays,
     ];
 
     public static string BuildJson()

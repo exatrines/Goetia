@@ -12,6 +12,7 @@ public sealed class Configuration : IPluginConfiguration
     public const string ModuleIdOmega = "TOP.DynamisOmega";
     public const string ModuleIdWrathOfTheHeavens = "DSR.WrathOfTheHeavens";
     public const string ModuleIdWrothFlames = "DSR.WrothFlames";
+    public const string ModuleIdKefkaSays = "DMAD.KefkaSays";
 
     public int Version { get; set; } = 1;
 
@@ -22,6 +23,7 @@ public sealed class Configuration : IPluginConfiguration
     public bool EnableDynamisOmega { get; set; } = true;
     public bool EnableWrathOfTheHeavens { get; set; } = true;
     public bool EnableWrothFlames { get; set; } = true;
+    public bool EnableKefkaSays { get; set; } = true;
 
     public MarkColumnLayout AttackColumn { get; set; } = MarkColumnLayout.CreateDefault(0);
     public MarkColumnLayout BindColumn { get; set; } = MarkColumnLayout.CreateDefault(1);
@@ -59,6 +61,7 @@ public sealed class Configuration : IPluginConfiguration
         ModuleIdOmega => EnableDynamisOmega,
         ModuleIdWrathOfTheHeavens => EnableWrathOfTheHeavens,
         ModuleIdWrothFlames => EnableWrothFlames,
+        ModuleIdKefkaSays => EnableKefkaSays,
         _ => defaultValue,
     };
 
@@ -80,6 +83,9 @@ public sealed class Configuration : IPluginConfiguration
                 break;
             case ModuleIdWrothFlames:
                 EnableWrothFlames = enabled;
+                break;
+            case ModuleIdKefkaSays:
+                EnableKefkaSays = enabled;
                 break;
         }
     }

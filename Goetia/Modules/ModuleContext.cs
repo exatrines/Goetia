@@ -1,3 +1,6 @@
+using Dalamud.Game.ClientState.Objects.Types;
+using FFXIVClientStructs.FFXIV.Client.Game.Character;
+
 namespace Goetia.Modules;
 
 /// <summary>Per-frame party + highlight surface for modules.</summary>
@@ -18,6 +21,8 @@ internal sealed class ModuleContext
 
     public bool IsOccupied(int seat) =>
         seat is >= 0 and < MaxPartySize && _party.Slots[seat].IsOccupied;
+
+    public bool IsSupport(int seat) => _party.IsSupport(seat);
 
     public bool HasStatus(int seat, uint statusId) => _party.HasStatus(seat, statusId);
 
@@ -70,14 +75,17 @@ internal sealed class ModuleContext
         TakeSeats(seats, claimed, role, color, maxCount);
     }
 
-    public bool IsEnemyCasting(uint actionId)
+    public unsafe bool IsEnemyCasting(uint actionId)
     {
         foreach (var obj in PluginServices.ObjectTable)
         {
-            if (obj is not Dalamud.Game.ClientState.Objects.Types.IBattleChara chara)
+            if (obj is not IBattleChara || obj.Address == IntPtr.Zero)
                 continue;
-            if (chara.IsCasting && chara.CastActionId == actionId)
-                return true;
+
+            var info = ((BattleChara*)obj.Address)->GetCastInfo();
+            if (info == null || !info->IsCasting || info->ActionId != actionId)
+                continue;
+            return true;
         }
 
         return false;

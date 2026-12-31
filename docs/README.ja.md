@@ -73,6 +73,15 @@ https://raw.githubusercontent.com/exatrines/DalamudPlugins/refs/heads/main/plugi
 2. `道連れの炎` の対象2名に `Bind`
 3. 残りの2名に `Stop`
 
+### DMAD（絶妖星乱舞）
+
+各モジュールの初期設定は次のとおりです。
+
+#### Kefka Says（ケフカの命令）
+
+1. 散開のサポート（本当のグランドクロス＋フォークライトニング、または嘘のグランドクロス＋水圧縮）に `Bind`
+2. 散開のDPS（同じ散開条件）に `Attack`
+
 ## コマンド
 
 

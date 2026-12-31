@@ -27,6 +27,7 @@ internal sealed class ModuleHost
             new DynamisOmegaModule(),
             new WrathOfTheHeavensModule(),
             new WrothFlamesModule(),
+            new KefkaSaysModule(),
         ];
 
         foreach (var module in _modules)
